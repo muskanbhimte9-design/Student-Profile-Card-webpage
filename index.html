@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Student Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .gradient-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+        .gradient-btn:hover {
+            background: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen pb-12 selection:bg-purple-500 selection:text-white">
+
+    <div class="relative overflow-hidden py-20 px-4 mb-12 text-center border-b border-gray-800 bg-opacity-40 bg-slate-900">
+        <div class="absolute top-0 left-1/4 w-96 h-96 bg-purple-600 rounded-full filter blur-[120px] opacity-20 animate-pulse"></div>
+        <div class="absolute bottom-0 right-1/4 w-96 h-96 bg-indigo-600 rounded-full filter blur-[120px] opacity-20 animate-pulse delay-700"></div>
+        
+        <div class="relative z-10 max-w-4xl mx-auto">
+            <span class="px-4 py-1.5 rounded-full text-xs font-semibold tracking-wider text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 uppercase mb-4 inline-block">
+                ⚡ Next-Gen Student Management
+            </span>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6">
+                Welcome to <span class="gradient-text">EduSphere</span> Portal
+            </h1>
+            <p class="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto mb-8 font-light">
+                An immersive, vibrant, and ultra-responsive hub to manage student profiles, view comprehensive details, and connect instantly.
+            </p>
+            <div class="flex justify-center gap-4">
+                <button onclick="scrollToDashboard()" class="gradient-btn px-6 py-3 rounded-xl font-medium shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transition-all duration-300 transform hover:-translate-y-0.5">
+                    <i class="fa-solid fa-users mr-2"></i> View Dashboard
+                </button>
+                <button onclick="openModal('add')" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 px-6 py-3 rounded-xl font-medium transition-all duration-300">
+                    <i class="fa-solid fa-user-plus mr-2 text-purple-400"></i> Add Student
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main id="dashboard" class="max-w-7xl mx-auto px-4 md:px-8">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+            <div>
+                <h2 class="text-2xl font-bold text-white">Student Profiles</h2>
+                <p class="text-sm text-gray-400">Click on any card to view deep insights and fully edit details.</p>
+            </div>
+            <div class="glass-card px-4 py-2 rounded-xl border border-gray-700 flex items-center w-full md:w-72">
+                <i class="fa-solid fa-magnifying-glass text-gray-500 mr-2"></i>
+                <input type="text" id="searchBar" oninput="searchStudents()" placeholder="Search students..." class="bg-transparent border-none outline-none text-sm text-white w-full placeholder-gray-500">
+            </div>
+        </div>
+
+        <div id="studentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            </div>
+    </main>
+
+    <div id="studentModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card w-full max-w-lg rounded-2xl border border-gray-700 overflow-hidden shadow-2xl transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+            
+            <div class="flex justify-between items-center px-6 py-4 border-b border-gray-800 bg-slate-900/50">
+                <h3 id="modalTitle" class="text-xl font-bold text-white">Student Details</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="studentForm" onsubmit="handleFormSubmit(event)" class="p-6 space-y-4">
+                <input type="hidden" id="studentId">
+                
+                <div id="viewModeHeader" class="flex flex-col items-center space-y-3 mb-4 hidden">
+                    <img id="viewAvatar" src="" alt="Profile Image" class="w-24 h-24 rounded-full border-4 border-purple-500 object-cover shadow-xl">
+                    <h2 id="viewName" class="text-2xl font-bold text-white text-center"></h2>
+                </div>
+
+                <div id="inputGroup" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Full Name</label>
+                        <input type="text" id="formName" required class="w-full bg-slate-900/50 border border-gray-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Email Address</label>
+                        <input type="email" id="formEmail" required class="w-full bg-slate-900/50 border border-gray-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Phone Number</label>
+                        <input type="tel" id="formPhone" required class="w-full bg-slate-900/50 border border-gray-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1">Course/Branch</label>
+                        <input type="text" id="formCourse" required placeholder="e.g. CSE (AI/ML)" class="w-full bg-slate-900/50 border border-gray-700 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-indigo-500 transition-colors">
+                    </div>
+                </div>
+
+                <div id="viewGroup" class="space-y-3 pt-2 hidden">
+                    <div class="flex items-center space-x-3 p-3 bg-slate-900/30 border border-gray-800/60 rounded-xl">
+                        <i class="fa-solid fa-envelope text-purple-400 w-5 text-center"></i>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase">Email</p>
+                            <span id="viewEmailText" class="text-sm text-gray-200"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 p-3 bg-slate-900/30 border border-gray-800/60 rounded-xl">
+                        <i class="fa-solid fa-phone text-indigo-400 w-5 text-center"></i>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase">Phone</p>
+                            <span id="viewPhoneText" class="text-sm text-gray-200"></span>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-3 p-3 bg-slate-900/30 border border-gray-800/60 rounded-xl">
+                        <i class="fa-solid fa-graduation-cap text-pink-400 w-5 text-center"></i>
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase">Course</p>
+                            <span id="viewCourseText" class="text-sm text-gray-200"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-4 border-t border-gray-800 mt-6" id="modalActions">
+                    </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Default Mock Data with high-quality tech avatars
+        let students = [
+            { id: 1, name: "Aarav Sharma", email: "aarav.sharma@gmail.com", phone: "+91 98765 43210", course: "CSE (AI/ML)", avatar: "https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&q=80&w=200" },
+            { id: 2, name: "Ananya Iyer", email: "ananya.iyer@gmail.com", phone: "+91 87654 32109", course: "Information Technology", avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200" },
+            { id: 3, name: "Kabir Verma", email: "kabir.v@gmail.com", phone: "+91 76543 21098", course: "Data Science", avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200" },
+            { id: 4, name: "Diya Patel", email: "diya.patel@gmail.com", phone: "+91 65432 10987", course: "Cyber Security", avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&q=80&w=200" }
+        ];
+
+        // Colorful border classes for variety
+        const borders = ['border-purple-500', 'border-indigo-500', 'border-pink-500', 'border-cyan-500'];
+
+        // Render Cards to DOM
+        function renderCards(data = students) {
+            const grid = document.getElementById('studentGrid');
+            grid.innerHTML = '';
+
+            if(data.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-gray-500">No students found matching that search.</div>`;
+                return;
+            }
+
+            data.forEach((student, index) => {
+                const randomBorder = borders[index % borders.length];
+                const card = `
+                    <div class="glass-card rounded-2xl p-5 relative overflow-hidden group hover:border-gray-600 transition-all duration-300 transform hover:-translate-y-1 shadow-lg cursor-pointer" onclick="openModal('view', ${student.id})">
+                        <div class="flex justify-between items-center mb-4 relative z-10" onclick="event.stopPropagation()">
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-white/5 text-gray-300 border border-white/10">${student.course}</span>
+                            <div class="flex gap-2">
+                                <button onclick="openModal('edit', ${student.id})" class="p-1.5 rounded-lg text-gray-400 hover:text-indigo-400 hover:bg-white/5 transition-all" title="Edit"><i class="fa-solid fa-pen text-xs"></i></button>
+                                <button onclick="deleteStudent(${student.id})" class="p-1.5 rounded-lg text-gray-400 hover:text-rose-500 hover:bg-white/5 transition-all" title="Delete"><i class="fa-solid fa-trash text-xs"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center text-center relative z-10">
+                            <img src="${student.avatar}" alt="${student.name}" class="w-20 h-20 rounded-full object-cover border-2 ${randomBorder} mb-3 group-hover:scale-105 transition-transform duration-300">
+                            <h3 class="font-bold text-white text-lg tracking-wide group-hover:text-indigo-300 transition-colors">${student.name}</h3>
+                            <p class="text-xs text-gray-400 mb-4">${student.email}</p>
+                        </div>
+
+                        <div class="mt-2 pt-3 border-t border-gray-800/50 flex justify-center relative z-10" onclick="event.stopPropagation()">
+                            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${student.email}" target="_blank" class="w-full text-center text-xs font-medium py-2 rounded-xl bg-indigo-500/10 text-indigo-300 hover:bg-indigo-600 hover:text-white transition-all duration-300">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i> Email Student
+                            </a>
+                        </div>
+                    </div>
+                `;
+                grid.innerHTML += card;
+            });
+        }
+
+        // Search mechanism
+        function searchStudents() {
+            const query = document.getElementById('searchBar').value.toLowerCase();
+            const filtered = students.filter(s => s.name.toLowerCase().includes(query) || s.course.toLowerCase().includes(query));
+            renderCards(filtered);
+        }
+
+        // Scroll smoothly to dashboard
+        function scrollToDashboard() {
+            document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Open Modal Handler (Supports Add, Edit, View modes)
+        function openModal(mode, id = null) {
+            const modal = document.getElementById('studentModal');
+            const content = document.getElementById('modalContent');
+            const form = document.getElementById('studentForm');
+            const actions = document.getElementById('modalActions');
+            
+            // Layout layout toggles
+            const inputGroup = document.getElementById('inputGroup');
+            const viewGroup = document.getElementById('viewGroup');
+            const viewModeHeader = document.getElementById('viewModeHeader');
+
+            form.reset();
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+
+            if(mode === 'add') {
+                document.getElementById('modalTitle').innerText = 'Add New Student';
+                document.getElementById('studentId').value = '';
+                inputGroup.classList.remove('hidden');
+                viewGroup.classList.add('hidden');
+                viewModeHeader.classList.add('hidden');
+                
+                actions.innerHTML = `
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white">Cancel</button>
+                    <button type="submit" class="gradient-btn px-5 py-2 text-sm font-medium text-white rounded-xl shadow-lg">Save Student</button>
+                `;
+            } 
+            else {
+                const target = students.find(s => s.id === id);
+                document.getElementById('studentId').value = target.id;
+                
+                if(mode === 'edit') {
+                    document.getElementById('modalTitle').innerText = 'Edit Student Info';
+                    inputGroup.classList.remove('hidden');
+                    viewGroup.classList.add('hidden');
+                    viewModeHeader.classList.add('hidden');
+
+                    document.getElementById('formName').value = target.name;
+                    document.getElementById('formEmail').value = target.email;
+                    document.getElementById('formPhone').value = target.phone;
+                    document.getElementById('formCourse').value = target.course;
+
+                    actions.innerHTML = `
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white">Cancel</button>
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 px-5 py-2 text-sm font-medium text-white rounded-xl shadow-lg transition-colors">Update Info</button>
+                    `;
+                } 
+                else if(mode === 'view') {
+                    document.getElementById('modalTitle').innerText = 'Student Dossier';
+                    inputGroup.classList.add('hidden');
+                    viewGroup.classList.remove('hidden');
+                    viewModeHeader.classList.remove('hidden');
+
+                    document.getElementById('viewAvatar').src = target.avatar;
+                    document.getElementById('viewName').innerText = target.name;
+                    document.getElementById('viewEmailText').innerText = target.email;
+                    document.getElementById('viewPhoneText').innerText = target.phone;
+                    document.getElementById('viewCourseText').innerText = target.course;
+
+                    actions.innerHTML = `
+                        <button type="button" onclick="openModal('edit', ${target.id})" class="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 text-sm font-medium text-white rounded-xl transition-colors"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
+                        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=${target.email}" target="_blank" class="bg-rose-600 hover:bg-rose-700 px-4 py-2 text-sm font-medium text-white rounded-xl transition-colors"><i class="fa-solid fa-envelope mr-1"></i> Open Gmail</a>
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 text-sm font-medium text-gray-400 hover:text-white border border-gray-700 rounded-xl">Close</button>
+                    `;
+                }
+            }
+        }
+
+        // Close Modal
+        function closeModal() {
+            const modal = document.getElementById('studentModal');
+            const content = document.getElementById('modalContent');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200);
+        }
+
+        // Form Submit handler for Create & Update
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('studentId').value;
+            const name = document.getElementById('formName').value;
+            const email = document.getElementById('formEmail').value;
+            const phone = document.getElementById('formPhone').value;
+            const course = document.getElementById('formCourse').value;
+
+            if(id) {
+                // Edit existing
+                const index = students.findIndex(s => s.id == id);
+                students[index] = { ...students[index], name, email, phone, course };
+            } else {
+                // Add new student (Google placeholder identity image generation setup)
+                const newId = students.length ? Math.max(...students.map(s => s.id)) + 1 : 1;
+                const randomImgId = Math.floor(Math.random() * 70);
+                const avatar = `https://i.pravatar.cc/200?img=${randomImgId}`;
+                students.push({ id: newId, name, email, phone, course, avatar });
+            }
+
+            closeModal();
+            renderCards();
+        }
+
+        // Delete Handler
+        function deleteStudent(id) {
+            if(confirm("Are you sure you want to delete this student profile?")) {
+                students = students.filter(s => s.id !== id);
+                renderCards();
+            }
+        }
+
+        // Initialize App on load
+        window.onload = () => {
+            renderCards();
+        };
+    </script>
+</body>
+</html>
